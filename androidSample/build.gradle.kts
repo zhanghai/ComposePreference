@@ -23,6 +23,7 @@ android {
     namespace = "me.zhanghai.compose.preference.sample.app"
     buildToolsVersion = libs.versions.android.buildTools.get()
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "me.zhanghai.compose.preference.sample"

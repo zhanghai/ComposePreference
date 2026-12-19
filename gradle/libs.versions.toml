@@ -1,18 +1,19 @@
 [versions]
 android-buildTools = "37.0.0"
 android-compileSdk = "37"
-android-gradlePlugin = "9.5.2"
+android-compileSdkMinor = "2"
+android-gradlePlugin = "9.5.3"
 android-minSdk = "24"
 android-targetSdk = "37"
-androidx-activity = "1.13.0"
-compose = "1.12.2"
+androidx-activity = "1.13.1"
+compose = "1.13.0"
 compose-material-iconsExtended = "1.7.3"
 # TODO: Migrate to BOM once it's available: https://youtrack.jetbrains.com/projects/CMP/issues/CMP-6654
-compose-material3 = "1.12.0-alpha03"
-dokka = "2.3.0"
-# https://kotlinlang.org/docs/multiplatform/whats-new-compose-112.html#dependencies
+compose-material3 = "1.13.0"
+dokka = "2.3.1"
+# https://kotlinlang.org/docs/multiplatform/whats-new-compose-113.html#dependencies
 jetbrains-androidx-lifecycle = "2.11.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-binaryCompatibilityValidator = "0.18.2"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
