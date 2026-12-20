@@ -14,7 +14,6 @@ dokka = "2.3.1"
 # https://kotlinlang.org/docs/multiplatform/whats-new-compose-113.html#dependencies
 jetbrains-androidx-lifecycle = "2.11.0"
 kotlin = "2.5.0"
-kotlinx-binaryCompatibilityValidator = "0.18.2"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
 mavenPublish = "0.37.0"
@@ -40,5 +39,4 @@ dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-plugin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-kotlinx-binaryCompatibilityValidator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version.ref = "kotlinx-binaryCompatibilityValidator" }
 mavenPublish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }

@@ -16,15 +16,27 @@
 
 package me.zhanghai.compose.preference
 
+import androidx.annotation.IntRange
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -33,123 +45,145 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 public inline fun LazyListScope.sliderPreference(
     key: String,
+    index: Int,
+    count: Int,
     defaultValue: Float,
     crossinline title: @Composable (Float) -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     crossinline rememberState: @Composable () -> MutableState<Float> = {
         rememberPreferenceState(key, defaultValue)
-    },
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
-    valueSteps: Int = 0,
-    crossinline rememberSliderState: @Composable (Float) -> MutableFloatState = {
-        remember { mutableFloatStateOf(it) }
     },
     crossinline enabled: (Float) -> Boolean = { true },
     noinline icon: @Composable ((Float) -> Unit)? = null,
     noinline summary: @Composable ((Float) -> Unit)? = null,
     noinline valueText: @Composable ((Float) -> Unit)? = null,
+    @IntRange(from = 0) sliderSteps: Int = 0,
+    sliderRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    sliderState: SliderState? = null,
+    noinline onSliderValueChange: ((Float) -> Unit)? = null,
 ) {
     item(key = key, contentType = "SliderPreference") {
         val state = rememberState()
         val value by state
-        val sliderState = rememberSliderState(value)
-        val sliderValue by sliderState
+        val sliderState = sliderState ?: rememberSliderState(value, sliderSteps, sliderRange)
         SliderPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             state = state,
-            title = { title(sliderValue) },
+            title = { title(sliderState.value) },
             modifier = modifier,
-            valueRange = valueRange,
-            valueSteps = valueSteps,
-            sliderState = sliderState,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled(value),
-            icon = icon?.let { { it(sliderValue) } },
-            summary = summary?.let { { it(sliderValue) } },
-            valueText = valueText?.let { { it(sliderValue) } },
+            icon = icon?.let { { it(sliderState.value) } },
+            summary = summary?.let { { it(sliderState.value) } },
+            valueText = valueText?.let { { it(sliderState.value) } },
+            sliderState = sliderState,
+            onSliderValueChange = onSliderValueChange ?: { sliderState.value = it },
         )
     }
 }
 
 public fun LazyListScope.sliderPreference(
     key: String,
+    index: Int,
+    count: Int,
     value: Float,
     onValueChange: (Float) -> Unit,
-    sliderValue: Float,
-    onSliderValueChange: (Float) -> Unit,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
-    valueSteps: Int = 0,
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
     valueText: @Composable (() -> Unit)? = null,
+    @IntRange(from = 0) sliderSteps: Int = 0,
+    sliderRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    sliderState: SliderState? = null,
+    onSliderValueChange: ((Float) -> Unit)? = null,
 ) {
     item(key = key, contentType = "SliderPreference") {
+        val sliderState = sliderState ?: rememberSliderState(value, sliderSteps, sliderRange)
         SliderPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             value = value,
             onValueChange = onValueChange,
-            sliderValue = sliderValue,
-            onSliderValueChange = onSliderValueChange,
             title = title,
             modifier = modifier,
-            valueRange = valueRange,
-            valueSteps = valueSteps,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled,
             icon = icon,
             summary = summary,
             valueText = valueText,
+            sliderState = sliderState,
+            onSliderValueChange = onSliderValueChange ?: { sliderState.value = it },
         )
     }
 }
 
 @Composable
 public fun SliderPreference(
+    shapes: ListItemShapes,
     state: MutableState<Float>,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
-    valueSteps: Int = 0,
-    sliderState: MutableFloatState = remember { mutableFloatStateOf(state.value) },
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
     valueText: @Composable (() -> Unit)? = null,
+    sliderState: SliderState = rememberSliderState(state.value),
+    onSliderValueChange: (Float) -> Unit = { sliderState.value = it },
 ) {
     var value by state
-    var sliderValue by sliderState
     SliderPreference(
+        shapes = shapes,
         value = value,
         onValueChange = { value = it },
-        sliderValue = sliderValue,
-        onSliderValueChange = { sliderValue = it },
         title = title,
         modifier = modifier,
-        valueRange = valueRange,
-        valueSteps = valueSteps,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = summary,
         valueText = valueText,
+        sliderState = sliderState,
+        onSliderValueChange = onSliderValueChange,
     )
 }
 
 @Composable
 public fun SliderPreference(
+    shapes: ListItemShapes,
     value: Float,
     onValueChange: (Float) -> Unit,
-    sliderValue: Float,
-    onSliderValueChange: (Float) -> Unit,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
-    valueSteps: Int = 0,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
     valueText: @Composable (() -> Unit)? = null,
+    sliderState: SliderState = rememberSliderState(value),
+    onSliderValueChange: (Float) -> Unit = { sliderState.value = it },
 ) {
     var lastValue by remember { mutableFloatStateOf(value) }
     SideEffect {
@@ -159,38 +193,64 @@ public fun SliderPreference(
         }
     }
     Preference(
-        title = title,
+        shapes = shapes,
+        title = {
+            SliderPreferenceTitle(
+                colors = colors,
+                enabled = enabled,
+                title = title,
+                valueText = valueText,
+            )
+        },
         modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = {
             Column {
                 summary?.invoke()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // onValueChangeFinished() may be invoked before a recomposition has
-                    // happened for onValueChange(), for example in the clicking case, so make
-                    // onValueChange() share the latest value to onValueChangeFinished().
-                    var latestSliderValue = sliderValue
-                    Slider(
-                        value = sliderValue,
-                        onValueChange = {
-                            onSliderValueChange(it)
-                            latestSliderValue = it
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = enabled,
-                        valueRange = valueRange,
-                        steps = valueSteps,
-                        onValueChangeFinished = { onValueChange(latestSliderValue) },
-                    )
-                    if (valueText != null) {
-                        val theme = LocalPreferenceTheme.current
-                        Box(modifier = Modifier.padding(start = theme.horizontalSpacing)) {
-                            valueText()
-                        }
-                    }
-                }
+                Slider(
+                    state = sliderState,
+                    onValueChange = onSliderValueChange,
+                    enabled = enabled,
+                    onValueChangeFinished = { onValueChange(sliderState.value) },
+                )
             }
         },
     )
+}
+
+@Composable
+private fun SliderPreferenceTitle(
+    colors: ListItemColors,
+    enabled: Boolean,
+    title: @Composable () -> Unit,
+    valueText: @Composable (() -> Unit)?,
+) {
+    if (valueText == null) {
+        title()
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(modifier = Modifier.weight(1f).alignByBaseline()) {
+            title()
+        }
+        Box(modifier = Modifier.alignByBaseline()) {
+            val colorAnimationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+            val transition = updateTransition(enabled, "SliderPreferenceValueTextColor")
+            val supportingColor by
+                transition.animateColor(transitionSpec = { colorAnimationSpec }) { state ->
+                    colors.supportingContentColor(
+                        enabled = state,
+                        selected = false,
+                        dragged = false,
+                    )
+                }
+            CompositionLocalProvider(LocalContentColor provides supportingColor) {
+                ProvideTextStyle(value = MaterialTheme.typography.bodyMedium, content = valueText)
+            }
+        }
+    }
 }

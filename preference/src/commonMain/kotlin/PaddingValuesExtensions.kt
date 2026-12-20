@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun PaddingValues.copy(
@@ -84,68 +83,5 @@ private class CopiedPaddingValues(
 
     override fun toString(): String {
         return "Copied($start, $top, $end, $bottom, $paddingValues)"
-    }
-}
-
-@Composable
-internal fun PaddingValues.offset(all: Dp = 0.dp): PaddingValues = offset(all, all, all, all)
-
-@Composable
-internal fun PaddingValues.offset(horizontal: Dp = 0.dp, vertical: Dp = 0.dp): PaddingValues =
-    offset(horizontal, vertical, horizontal, vertical)
-
-@Composable
-internal fun PaddingValues.offset(
-    start: Dp = 0.dp,
-    top: Dp = 0.dp,
-    end: Dp = 0.dp,
-    bottom: Dp = 0.dp,
-): PaddingValues = OffsetPaddingValues(start, top, end, bottom, this)
-
-@Stable
-private class OffsetPaddingValues(
-    private val start: Dp,
-    private val top: Dp,
-    private val end: Dp,
-    private val bottom: Dp,
-    private val paddingValues: PaddingValues,
-) : PaddingValues {
-    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
-        paddingValues.calculateLeftPadding(layoutDirection) +
-            (if (layoutDirection == LayoutDirection.Ltr) start else end)
-
-    override fun calculateTopPadding(): Dp = paddingValues.calculateTopPadding() + top
-
-    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
-        paddingValues.calculateRightPadding(layoutDirection) +
-            (if (layoutDirection == LayoutDirection.Ltr) end else start)
-
-    override fun calculateBottomPadding(): Dp = paddingValues.calculateBottomPadding() + bottom
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
-        if (other !is OffsetPaddingValues) {
-            return false
-        }
-        return start == other.start &&
-            top == other.top &&
-            end == other.end &&
-            bottom == other.bottom &&
-            paddingValues == other.paddingValues
-    }
-
-    override fun hashCode(): Int {
-        var result = start.hashCode()
-        result = 31 * result + top.hashCode()
-        result = 31 * result + end.hashCode()
-        result = 31 * result + bottom.hashCode()
-        result = 31 * result + paddingValues.hashCode()
-        return result
-    }
-
-    override fun toString(): String {
-        return "Offset($start, $top, $end, $bottom, $paddingValues)"
     }
 }

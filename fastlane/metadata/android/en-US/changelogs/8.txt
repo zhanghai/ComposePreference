@@ -1,0 +1,5 @@
+- Switched to Material 3 Expressive based on `SegmentedListItem`.
+- Added `CardPreference` and `MainSwitchPreference`.
+- Added customization for switch thumb content and dialog button.
+- Changed `SliderPreference` value text to be on the same line as title.
+- Removed `PreferenceTheme` following migration to `SegmentedListItem`.

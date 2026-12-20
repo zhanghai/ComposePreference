@@ -16,8 +16,8 @@
 
 package me.zhanghai.compose.preference.sample
 
-import android.app.Activity
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -26,34 +26,35 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 
 @Composable
 actual fun SampleTheme(darkTheme: Boolean, dynamicColor: Boolean, content: @Composable () -> Unit) {
-    val context = LocalContext.current
+    val activity = LocalActivity.current!!
     val colorScheme =
         when {
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
+            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                if (darkTheme) {
+                    dynamicDarkColorScheme(activity)
+                } else {
+                    dynamicLightColorScheme(activity)
+                }
             darkTheme -> darkColorScheme()
             else -> lightColorScheme()
         }
 
-    val view = LocalView.current
-    if (!view.isInEditMode) {
+    if (!LocalInspectionMode.current) {
+        val view = LocalView.current
         SideEffect {
-            val window = (context as Activity).window
+            val window = activity.window
             WindowCompat.setDecorFitsSystemWindows(window, false)
-            val windowBackgroundColor = colorScheme.background.toArgb()
+            val windowBackgroundColor = colorScheme.surfaceContainer.toArgb()
             window.setBackgroundDrawable(windowBackgroundColor.toDrawable())
             val insetsController = WindowCompat.getInsetsController(window, view)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                insetsController.isAppearanceLightStatusBars = !darkTheme
-            }
+            insetsController.isAppearanceLightStatusBars = !darkTheme
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                 insetsController.isAppearanceLightNavigationBars = !darkTheme
             }

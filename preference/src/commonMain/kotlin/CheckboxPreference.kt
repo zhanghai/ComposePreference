@@ -16,23 +16,30 @@
 
 package me.zhanghai.compose.preference
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 
 public inline fun LazyListScope.checkboxPreference(
     key: String,
+    index: Int,
+    count: Int,
     defaultValue: Boolean,
     crossinline title: @Composable (Boolean) -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     crossinline rememberState: @Composable () -> MutableState<Boolean> = {
         rememberPreferenceState(key, defaultValue)
     },
@@ -44,9 +51,13 @@ public inline fun LazyListScope.checkboxPreference(
         val state = rememberState()
         val value by state
         CheckboxPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             state = state,
             title = { title(value) },
             modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled(value),
             icon = icon?.let { { it(value) } },
             summary = summary?.let { { it(value) } },
@@ -56,20 +67,29 @@ public inline fun LazyListScope.checkboxPreference(
 
 public fun LazyListScope.checkboxPreference(
     key: String,
+    index: Int,
+    count: Int,
     value: Boolean,
     onValueChange: (Boolean) -> Unit,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
 ) {
     item(key = key, contentType = "CheckboxPreference") {
         CheckboxPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             value = value,
             onValueChange = onValueChange,
             title = title,
             modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled,
             icon = icon,
             summary = summary,
@@ -79,19 +99,27 @@ public fun LazyListScope.checkboxPreference(
 
 @Composable
 public fun CheckboxPreference(
+    shapes: ListItemShapes,
     state: MutableState<Boolean>,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
 ) {
     var value by state
     CheckboxPreference(
+        shapes = shapes,
         value = value,
         onValueChange = { value = it },
         title = title,
         modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = summary,
@@ -100,29 +128,30 @@ public fun CheckboxPreference(
 
 @Composable
 public fun CheckboxPreference(
+    shapes: ListItemShapes,
     value: Boolean,
     onValueChange: (Boolean) -> Unit,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
 ) {
     Preference(
+        shapes = shapes,
+        checked = value,
+        onCheckedChange = onValueChange,
         title = title,
-        modifier =
-            modifier.toggleable(value, enabled, Role.Checkbox, onValueChange = onValueChange),
+        modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = summary,
-        widgetContainer = {
-            val theme = LocalPreferenceTheme.current
-            Checkbox(
-                checked = value,
-                onCheckedChange = null,
-                modifier = Modifier.padding(theme.padding.copy(start = theme.horizontalSpacing)),
-                enabled = enabled,
-            )
-        },
+        widget = { Checkbox(checked = value, onCheckedChange = null, enabled = enabled) },
     )
 }

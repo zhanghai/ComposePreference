@@ -20,11 +20,16 @@
 
     <style name="Theme.Material.DayNight.NoActionBar" parent="android:Theme.Material.Light.NoActionBar" />
 
-    <style name="Platform.Theme.Sample.V21" parent="Theme.Material.DayNight.NoActionBar" />
+    <style name="Platform.Theme.Sample.V23" parent="Theme.Material.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">?android:isLightTheme</item>
+    </style>
 
-    <style name="Platform.Theme.Sample" parent="Platform.Theme.Sample.V21" />
+    <style name="Platform.Theme.Sample" parent="Platform.Theme.Sample.V23" />
 
-    <style name="Base.Theme.Sample" parent="Platform.Theme.Sample" />
+    <style name="Base.Theme.Sample" parent="Platform.Theme.Sample">
+        <item name="android:windowBackground">@color/system_surface_container</item>
+    </style>
 
     <style name="Theme.Sample" parent="Base.Theme.Sample" />
 </resources>

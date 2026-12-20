@@ -2,9 +2,9 @@
 
 [![Android CI status](https://github.com/zhanghai/ComposePreference/workflows/Android%20CI/badge.svg)](https://github.com/zhanghai/ComposePreference/actions) [![GitHub release](https://img.shields.io/github/v/release/zhanghai/ComposePreference)](https://github.com/zhanghai/ComposePreference/releases) [![License](https://img.shields.io/github/license/zhanghai/ComposePreference?color=blue)](LICENSE)
 
-![Kotlin version](https://img.shields.io/badge/Kotlin-2.3.10-7F52FF?logo=kotlin) ![Compose version](https://img.shields.io/badge/Compose-1.10.2-4285F4?logo=jetpackcompose) ![Platform Android](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android) ![Platform iOS](https://img.shields.io/badge/Platform-iOS-FFFFFF?logo=ios) ![Platform macOS](https://img.shields.io/badge/Platform-macOS-FFFFFF?logo=macos) ![Platform JVM](https://img.shields.io/badge/Platform-JVM-007396?logo=openjdk) ![Platform JS](https://img.shields.io/badge/Platform-JS-F7DF1E?logo=javascript) ![Platform Wasm](https://img.shields.io/badge/Platform-Wasm-654FF0?logo=webassembly)
+![Kotlin version](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin) ![Compose version](https://img.shields.io/badge/Compose-1.13.0-4285F4?logo=jetpackcompose) ![Platform Android](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android) ![Platform iOS](https://img.shields.io/badge/Platform-iOS-FFFFFF?logo=ios) ![Platform macOS](https://img.shields.io/badge/Platform-macOS-FFFFFF?logo=macos) ![Platform JVM](https://img.shields.io/badge/Platform-JVM-007396?logo=openjdk) ![Platform JS](https://img.shields.io/badge/Platform-JS-F7DF1E?logo=javascript) ![Platform Wasm](https://img.shields.io/badge/Platform-Wasm-654FF0?logo=webassembly)
 
-[Preference](https://developer.android.com/develop/ui/views/components/settings) implementation for [Jetpack Compose](https://developer.android.com/jetpack/compose) [Material 3](https://developer.android.com/jetpack/compose/designsystems/material3).
+[Preference](https://developer.android.com/develop/ui/views/components/settings) implementation for [Jetpack Compose](https://developer.android.com/jetpack/compose) [Material 3](https://developer.android.com/jetpack/compose/designsystems/material3) [Expressive](https://m3.material.io/blog/building-with-m3-expressive).
 
 This is not an officially supported Google product.
 
@@ -17,7 +17,7 @@ This is not an officially supported Google product.
 Gradle:
 
 ```kotlin
-implementation("me.zhanghai.compose.preference:preference:2.2.0")
+implementation("me.zhanghai.compose.preference:preference:3.0.0")
 ```
 
 ## Design
@@ -25,32 +25,38 @@ implementation("me.zhanghai.compose.preference:preference:2.2.0")
 There is no official and complete Material 3 UX specification for preference yet, so the UX design of this library mainly comes from the following sources:
 
 - [Material Design 3](https://m3.material.io/)
-- [Android settings design guidelines](https://source.android.com/docs/core/settings/settings-guidelines)
+- [AOSP SettingsLib](https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/packages/SettingsLib/)
 - [AndroidX Preference](https://developer.android.com/jetpack/androidx/releases/preference)
-- [AOSP Settings](https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/main/)
 
 ## Usage
 
 This library is designed with both extensibility and ease-of-use in mind.
 
-Basic usage of this library involves invoking the `ProvidePreferenceLocals` composable, and then calling the `*Preference` helper functions in a `LazyColumn` composable:
+Basic usage of this library involves invoking the `ProvidePreferenceFlow` composable, and then calling the `*Preference` helper functions in a `LazyColumn` composable:
 
 ```kotlin
 AppTheme {
-    ProvidePreferenceLocals {
+    ProvidePreferenceFlow {
         // Other composables wrapping the LazyColumn ...
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
             switchPreference(
                 key = "switch_preference",
+                index = 0,
+                count = 1,
                 defaultValue = false,
                 title = { Text(text = "Switch preference") },
-                icon = { Icon(imageVector = Icons.Outlined.Info, contentDescription = null) },
-                summary = { Text(text = if (it) "On" else "Off") }
+                summary = { Text(text = if (it) "On" else "Off") },
             )
         }
     }
 }
 ```
+
+See also [`SampleApp.kt`](sample/src/commonMain/kotlin/SampleApp.kt) for more examples.
 
 ### Preferences
 
@@ -58,33 +64,34 @@ Built-in types of preferences include:
 
 - [`Preference`](preference/src/commonMain/kotlin/Preference.kt)
 - [`PreferenceCategory`](preference/src/commonMain/kotlin/PreferenceCategory.kt)
+- [`CardPreference`](preference/src/commonMain/kotlin/CardPreference.kt)
 - [`CheckboxPreference`](preference/src/commonMain/kotlin/CheckboxPreference.kt)
 - [`FooterPreference`](preference/src/commonMain/kotlin/FooterPreference.kt)
 - [`ListPreference`](preference/src/commonMain/kotlin/ListPreference.kt) (supports both alert dialog and dropdown menu)
+- [`MainSwitchPreference`](preference/src/commonMain/kotlin/MainSwitchPreference.kt)
 - [`MultiSelectListPreference`](preference/src/commonMain/kotlin/MultiSelectListPreference.kt)
 - [`RadioButtonPreference`](preference/src/commonMain/kotlin/RadioButtonPreference.kt)
 - [`SliderPreference`](preference/src/commonMain/kotlin/SliderPreference.kt)
 - [`SwitchPreference`](preference/src/commonMain/kotlin/SwitchPreference.kt)
 - [`TextFieldPreference`](preference/src/commonMain/kotlin/TextFieldPreference.kt)
 - [`TwoTargetIconButtonPreference`](preference/src/commonMain/kotlin/TwoTargetIconButtonPreference.kt)
+- [`TwoTargetPreference`](preference/src/commonMain/kotlin/TwoTargetPreference.kt)
 - [`TwoTargetSwitchPreference`](preference/src/commonMain/kotlin/TwoTargetSwitchPreference.kt)
 
-Each type of built-in preference includes 4 kinds of APIs:
+Each type of built-in preference usually includes 4 kinds of APIs:
 
 1. A `LazyListScope.*Preference` extension function, which is the easiest way to use preferences in this library, and helps developers to avoid boilerplates like having to specify the key twice for the `LazyColumn` and the `Preference`.
 2. A `LazyListScope.*Preference` extension function, which is an overload of the first extension function but accepts `value` and `onValueChange` instead.
 3. A `*Preference` composable that takes a `MutableState`, which allows developers to bring in any kind of state they currently have.
 4. A `*Preference` composable that takes `value` and `onValueChange`, which allows developers to use the preference without a state and even in non-preference scenarios.
 
-### Theming
+### Customization
 
-The visual appearance of the preferences can be customized by providing a custom [`PreferenceTheme`](preference/src/commonMain/kotlin/PreferenceTheme.kt) with `preferenceTheme` to `ProvidePreferenceLocals` or `ProvidePreferenceTheme`.
-
-Customizable values in the theme include most dimensions, colors and text styles used by the built-in preferences.
+The visual appearance of the preferences can be customized by providing the `shapes`, `colors`, `contentPadding` and `verticalAlignment` parameters, or in the same way as customizing `MaterialTheme` for [`SegmentedListItem`](https://developer.android.com/reference/kotlin/androidx/compose/material3/SegmentedListItem.composable).
 
 ### Data source
 
-The data source of the preferences can be customized by providing a custom `MutableStateFlow<Preferences>` to `ProvidePreferenceLocals` or `ProvidePreferenceFlow`.
+The data source of the preferences can be customized by providing a custom `MutableStateFlow<Preferences>` to `ProvidePreferenceFlow`.
 
 The [`Preferences`](preference/src/commonMain/kotlin/Preferences.kt) interface defined in this library is similar to the AndroidX DataStore [`Preferences`](https://developer.android.com/reference/kotlin/androidx/datastore/preferences/core/Preferences) class, but:
 
