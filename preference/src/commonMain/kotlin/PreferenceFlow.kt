@@ -29,6 +29,10 @@ public val LocalPreferenceFlow: ProvidableCompositionLocal<MutableStateFlow<Pref
         noLocalProvidedFor("LocalPreferenceFlow")
     }
 
+private fun noLocalProvidedFor(name: String): Nothing {
+    error("CompositionLocal $name not present")
+}
+
 @Composable
 public fun ProvidePreferenceFlow(
     flow: MutableStateFlow<Preferences> = createDefaultPreferenceFlow(),

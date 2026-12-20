@@ -16,33 +16,48 @@
 
 package me.zhanghai.compose.preference
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 public fun LazyListScope.twoTargetPreference(
     key: String,
+    index: Int,
+    count: Int,
     title: @Composable () -> Unit,
-    secondTarget: @Composable () -> Unit,
+    widget: @Composable () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
 ) {
     item(key = key, contentType = "TwoTargetPreference") {
         TwoTargetPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             title = title,
-            secondTarget = secondTarget,
+            widget = widget,
             modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled,
             icon = icon,
             summary = summary,
@@ -53,36 +68,43 @@ public fun LazyListScope.twoTargetPreference(
 
 @Composable
 public fun TwoTargetPreference(
+    shapes: ListItemShapes,
     title: @Composable () -> Unit,
-    secondTarget: @Composable () -> Unit,
+    widget: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
 ) {
     Preference(
+        shapes = shapes,
         title = title,
         modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = summary,
-        widgetContainer = {
-            val theme = LocalPreferenceTheme.current
-            Row(
-                modifier = Modifier.padding(start = theme.horizontalSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier =
-                        Modifier.size(DividerDefaults.Thickness, theme.dividerHeight)
-                            .background(
-                                DividerDefaults.color.let {
-                                    if (enabled) it else it.copy(alpha = theme.disabledOpacity)
-                                },
-                            ),
+        widget = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.ChevronForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
                 )
-                secondTarget()
+                VerticalDivider(
+                    modifier = Modifier.padding(start = 8.dp, end = 12.dp).height(40.dp),
+                    color =
+                        MaterialTheme.colorScheme.outline.let {
+                            if (enabled) it else it.copy(alpha = 0.38f)
+                        },
+                )
+                widget()
             }
         },
         onClick = onClick,

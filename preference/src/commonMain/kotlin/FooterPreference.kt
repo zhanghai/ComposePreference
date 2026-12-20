@@ -16,45 +16,69 @@
 
 package me.zhanghai.compose.preference
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 public fun LazyListScope.footerPreference(
     key: String,
+    index: Int,
+    count: Int,
     summary: @Composable () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
     icon: @Composable () -> Unit = FooterPreferenceDefaults.Icon,
 ) {
     item(key = key, contentType = "FooterPreference") {
-        FooterPreference(summary = summary, modifier = modifier, icon = icon)
+        FooterPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+            summary = summary,
+            modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            icon = icon,
+        )
     }
 }
 
 @Composable
 public fun FooterPreference(
+    shapes: ListItemShapes,
     summary: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
     icon: @Composable () -> Unit = FooterPreferenceDefaults.Icon,
 ) {
     Preference(
-        title = {
-            val theme = LocalPreferenceTheme.current
-            Box(modifier = Modifier.padding(bottom = theme.verticalSpacing)) {
-                CompositionLocalProvider(LocalContentColor provides theme.iconColor, content = icon)
+        shapes = shapes,
+        modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        title = {},
+        summary = {
+            Column {
+                icon()
+                Spacer(modifier = Modifier.height(8.dp))
+                summary()
             }
         },
-        modifier = modifier,
-        summary = summary,
     )
 }
 
-private object FooterPreferenceDefaults {
-    val Icon: @Composable () -> Unit = { Icon(imageVector = Icons.Info, contentDescription = null) }
+public object FooterPreferenceDefaults {
+    public val Icon: @Composable () -> Unit = {
+        Icon(imageVector = Icons.Info, contentDescription = null)
+    }
 }

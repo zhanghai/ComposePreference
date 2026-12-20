@@ -16,31 +16,43 @@
 
 package me.zhanghai.compose.preference
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 
 public fun LazyListScope.radioButtonPreference(
     key: String,
+    index: Int,
+    count: Int,
     selected: Boolean,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     enabled: Boolean = true,
     summary: @Composable (() -> Unit)? = null,
-    widgetContainer: @Composable (() -> Unit)? = null,
+    widget: @Composable (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     item(key = key, contentType = "RadioButtonPreference") {
         RadioButtonPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             selected = selected,
             title = title,
             modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled,
             summary = summary,
-            widgetContainer = widgetContainer,
+            widget = widget,
             onClick = onClick,
         )
     }
@@ -48,20 +60,30 @@ public fun LazyListScope.radioButtonPreference(
 
 @Composable
 public fun RadioButtonPreference(
+    shapes: ListItemShapes,
     selected: Boolean,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     summary: @Composable (() -> Unit)? = null,
-    widgetContainer: @Composable (() -> Unit)? = null,
+    widget: @Composable (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     Preference(
+        shapes = shapes,
+        selected = selected,
         title = title,
-        modifier = modifier.selectable(selected, enabled, Role.RadioButton, onClick = onClick),
+        modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
         summary = summary,
-        widgetContainer = widgetContainer,
+        widget = widget,
+        onClick = onClick,
     )
 }

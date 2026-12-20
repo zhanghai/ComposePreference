@@ -17,13 +17,15 @@
 package me.zhanghai.compose.preference
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -32,23 +34,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import composepreference.preference.generated.resources.Res
-import composepreference.preference.generated.resources.cancel
-import composepreference.preference.generated.resources.ok
-import org.jetbrains.compose.resources.stringResource
 
 public inline fun <T> LazyListScope.textFieldPreference(
     key: String,
+    index: Int,
+    count: Int,
     defaultValue: T,
     crossinline title: @Composable (T) -> Unit,
     noinline textToValue: (String) -> T?,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     crossinline rememberState: @Composable () -> MutableState<T> = {
         rememberPreferenceState(key, defaultValue)
     },
@@ -56,23 +60,37 @@ public inline fun <T> LazyListScope.textFieldPreference(
     noinline icon: @Composable ((T) -> Unit)? = null,
     noinline summary: @Composable ((T) -> Unit)? = null,
     noinline valueToText: (T) -> String = { it.toString() },
+    noinline alertDialogConfirmButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogConfirmButton,
+    noinline alertDialogDismissButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogDismissButton,
     noinline textField:
         @Composable
-        (value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, onOk: () -> Unit) -> Unit =
+        (
+            value: TextFieldValue,
+            onValueChange: (TextFieldValue) -> Unit,
+            onConfirm: () -> Unit,
+        ) -> Unit =
         TextFieldPreferenceDefaults.TextField,
 ) {
     item(key = key, contentType = "TextFieldPreference") {
         val state = rememberState()
         val value by state
         TextFieldPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             state = state,
             title = { title(value) },
             textToValue = textToValue,
             modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled(value),
             icon = icon?.let { { it(value) } },
             summary = summary?.let { { it(value) } },
             valueToText = valueToText,
+            alertDialogConfirmButton = alertDialogConfirmButton,
+            alertDialogDismissButton = alertDialogDismissButton,
             textField = textField,
         )
     }
@@ -80,31 +98,50 @@ public inline fun <T> LazyListScope.textFieldPreference(
 
 public fun <T> LazyListScope.textFieldPreference(
     key: String,
+    index: Int,
+    count: Int,
     value: T,
     onValueChange: (T) -> Unit,
     title: @Composable () -> Unit,
     textToValue: (String) -> T?,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
     valueToText: (T) -> String = { it.toString() },
+    alertDialogConfirmButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogConfirmButton,
+    alertDialogDismissButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogDismissButton,
     textField:
         @Composable
-        (value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, onOk: () -> Unit) -> Unit =
+        (
+            value: TextFieldValue,
+            onValueChange: (TextFieldValue) -> Unit,
+            onConfirm: () -> Unit,
+        ) -> Unit =
         TextFieldPreferenceDefaults.TextField,
 ) {
     item(key = key, contentType = "TextFieldPreference") {
         TextFieldPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             value = value,
             onValueChange = onValueChange,
             title = title,
             textToValue = textToValue,
             modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled,
             icon = icon,
             summary = summary,
             valueToText = valueToText,
+            alertDialogConfirmButton = alertDialogConfirmButton,
+            alertDialogDismissButton = alertDialogDismissButton,
             textField = textField,
         )
     }
@@ -112,67 +149,100 @@ public fun <T> LazyListScope.textFieldPreference(
 
 @Composable
 public fun <T> TextFieldPreference(
+    shapes: ListItemShapes,
     state: MutableState<T>,
     title: @Composable () -> Unit,
     textToValue: (String) -> T?,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
     valueToText: (T) -> String = { it.toString() },
+    alertDialogConfirmButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogConfirmButton,
+    alertDialogDismissButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogDismissButton,
     textField:
         @Composable
-        (value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, onOk: () -> Unit) -> Unit =
+        (
+            value: TextFieldValue,
+            onValueChange: (TextFieldValue) -> Unit,
+            onConfirm: () -> Unit,
+        ) -> Unit =
         TextFieldPreferenceDefaults.TextField,
 ) {
     var value by state
     TextFieldPreference(
+        shapes = shapes,
         value = value,
         onValueChange = { value = it },
         title = title,
         textToValue = textToValue,
         modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = summary,
         valueToText = valueToText,
+        alertDialogConfirmButton = alertDialogConfirmButton,
+        alertDialogDismissButton = alertDialogDismissButton,
         textField = textField,
     )
 }
 
 @Composable
 public fun <T> TextFieldPreference(
+    shapes: ListItemShapes,
     value: T,
     onValueChange: (T) -> Unit,
     title: @Composable () -> Unit,
     textToValue: (String) -> T?,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
     valueToText: (T) -> String = { it.toString() },
+    alertDialogConfirmButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogConfirmButton,
+    alertDialogDismissButton: @Composable (onClick: () -> Unit) -> Unit =
+        PreferenceAlertDialogDefaults.AlertDialogDismissButton,
     textField:
         @Composable
-        (value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, onOk: () -> Unit) -> Unit =
+        (
+            value: TextFieldValue,
+            onValueChange: (TextFieldValue) -> Unit,
+            onConfirm: () -> Unit,
+        ) -> Unit =
         TextFieldPreferenceDefaults.TextField,
 ) {
     var openDialog by rememberSaveable { mutableStateOf(false) }
     Preference(
+        shapes = shapes,
         title = title,
         modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = summary,
-    ) {
-        openDialog = true
-    }
+        onClick = { openDialog = true },
+    )
     if (openDialog) {
         var dialogText by
             rememberSaveable(stateSaver = TextFieldValue.Saver) {
                 val text = valueToText(value)
                 mutableStateOf(TextFieldValue(text, TextRange(text.length)))
             }
-        val onOk = {
+        val onConfirm = {
             val dialogValue = textToValue(dialogText.text)
             if (dialogValue != null) {
                 onValueChange(dialogValue)
@@ -181,13 +251,9 @@ public fun <T> TextFieldPreference(
         }
         PreferenceAlertDialog(
             onDismissRequest = { openDialog = false },
+            confirmButton = { alertDialogConfirmButton(onConfirm) },
+            dismissButton = { alertDialogDismissButton { openDialog = false } },
             title = title,
-            buttons = {
-                TextButton(onClick = { openDialog = false }) {
-                    Text(text = stringResource(Res.string.cancel))
-                }
-                TextButton(onClick = onOk) { Text(text = stringResource(Res.string.ok)) }
-            },
         ) {
             val focusRequester = remember { FocusRequester() }
             Box(
@@ -196,24 +262,27 @@ public fun <T> TextFieldPreference(
                         .padding(horizontal = 24.dp)
                         .focusRequester(focusRequester),
             ) {
-                textField(dialogText, { dialogText = it }, onOk)
+                textField(dialogText, { dialogText = it }, onConfirm)
             }
             LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
         }
     }
 }
 
-@PublishedApi
-internal object TextFieldPreferenceDefaults {
-    val TextField:
+public object TextFieldPreferenceDefaults {
+    public val TextField:
         @Composable
-        (value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, onOk: () -> Unit) -> Unit =
-        { value, onValueChange, onOk ->
+        (
+            value: TextFieldValue,
+            onValueChange: (TextFieldValue) -> Unit,
+            onConfirm: () -> Unit,
+        ) -> Unit =
+        { value, onValueChange, onConfirm ->
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
                 modifier = Modifier.fillMaxWidth(),
-                keyboardActions = KeyboardActions { onOk() },
+                keyboardActions = KeyboardActions { onConfirm() },
                 singleLine = true,
             )
         }

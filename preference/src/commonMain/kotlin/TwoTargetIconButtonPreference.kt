@@ -16,73 +16,82 @@
 
 package me.zhanghai.compose.preference
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 
 public fun LazyListScope.twoTargetIconButtonPreference(
     key: String,
+    index: Int,
+    count: Int,
     title: @Composable () -> Unit,
     iconButtonIcon: @Composable () -> Unit,
+    onIconButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors? = null,
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical? = null,
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
     iconButtonEnabled: Boolean = enabled,
-    onIconButtonClick: () -> Unit,
+    onClick: () -> Unit,
 ) {
     item(key = key, contentType = "TwoTargetIconButtonPreference") {
         TwoTargetIconButtonPreference(
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
             title = title,
             iconButtonIcon = iconButtonIcon,
+            onIconButtonClick = onIconButtonClick,
             modifier = modifier,
+            colors = colors ?: PreferenceDefaults.colors(),
+            contentPadding = contentPadding,
+            verticalAlignment = verticalAlignment ?: ListItemDefaults.verticalAlignment(),
             enabled = enabled,
             icon = icon,
             summary = summary,
-            onClick = onClick,
             iconButtonEnabled = iconButtonEnabled,
-            onIconButtonClick = onIconButtonClick,
+            onClick = onClick,
         )
     }
 }
 
 @Composable
 public fun TwoTargetIconButtonPreference(
+    shapes: ListItemShapes,
     title: @Composable () -> Unit,
     iconButtonIcon: @Composable () -> Unit,
+    onIconButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
+    colors: ListItemColors = PreferenceDefaults.colors(),
+    contentPadding: PaddingValues = ListItemDefaults.ContentPadding,
+    verticalAlignment: Alignment.Vertical = ListItemDefaults.verticalAlignment(),
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
     summary: @Composable (() -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
     iconButtonEnabled: Boolean = enabled,
-    onIconButtonClick: () -> Unit,
+    onClick: () -> Unit,
 ) {
     TwoTargetPreference(
+        shapes = shapes,
         title = title,
-        secondTarget = {
-            val theme = LocalPreferenceTheme.current
+        widget = {
             IconButton(
                 onClick = onIconButtonClick,
-                modifier =
-                    Modifier.padding(
-                        theme.padding.copy(start = theme.horizontalSpacing).offset((-12).dp),
-                    ),
                 enabled = iconButtonEnabled,
-                colors =
-                    IconButtonDefaults.iconButtonColors(
-                        contentColor = theme.iconColor,
-                        disabledContentColor = theme.iconColor.copy(alpha = theme.disabledOpacity),
-                    ),
                 content = iconButtonIcon,
             )
         },
         modifier = modifier,
+        colors = colors,
+        contentPadding = contentPadding,
+        verticalAlignment = verticalAlignment,
         enabled = enabled,
         icon = icon,
         summary = summary,
