@@ -100,6 +100,7 @@ kotlin {
             dependencies {
                 implementation(libs.compose.components.resources)
                 implementation(libs.compose.material3)
+                implementation(libs.compose.material.iconsCore)
                 implementation(libs.jetbrains.androidx.lifecycle.runtimeCompose)
             }
         }
