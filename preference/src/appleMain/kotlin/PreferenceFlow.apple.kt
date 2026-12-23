@@ -17,7 +17,6 @@
 package me.zhanghai.compose.preference
 
 import androidx.compose.runtime.Composable
-import kotlin.concurrent.Volatile
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toKString
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -31,6 +30,7 @@ import platform.Foundation.NSBundle
 import platform.Foundation.NSNumber
 import platform.Foundation.NSString
 import platform.Foundation.NSUserDefaults
+import kotlin.concurrent.Volatile
 
 @Volatile public var isDefaultPreferenceFlowAppleLongOnlySupportEnabled: Boolean = false
 
@@ -51,53 +51,52 @@ private var NSUserDefaults.preferences: Preferences
         @Suppress("UNCHECKED_CAST")
         val dictionary =
             persistentDomainForName(NSBundle.mainBundle.bundleIdentifier!!) as Map<String, Any>
-        val map =
-            dictionary.mapValues { (_, value) ->
-                @Suppress("CAST_NEVER_SUCCEEDS")
-                when (value) {
-                    is NSNumber ->
-                        // @see
-                        // https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ObjCRuntimeGuide/Articles/ocrtTypeEncodings.html
-                        // @see
-                        // https://github.com/opensource-apple/CF/blob/3cc41a76b1491f50813e28a4ec09954ffa359e6f/CFBinaryPList.c#L1061
-                        @OptIn(ExperimentalForeignApi::class)
-                        when (val objCType = value.objCType?.toKString()) {
-                            // CFBinaryList reads back boolean as kCFBooleanTrue and
-                            // kCFBooleanFalse, whose objCType is "c", while "B" is for C99 _Bool.
-                            "c",
-                            "C",
-                            "B" -> value.boolValue
-                            // CFBinaryPList reads back integer as kCFNumberSInt64Type, whose
-                            // objCType is "q".
-                            "i",
-                            "I",
-                            "s",
-                            "S",
-                            "l",
-                            "L",
-                            "q",
-                            "Q" ->
-                                if (isDefaultPreferenceFlowAppleLongOnlySupportEnabled) {
-                                    value.longLongValue
-                                } else {
-                                    value.intValue
-                                }
-                            // CFBinaryPList does read back float and double separately, but we
-                            // always use float for consistency of our multi-platform API.
-                            "f",
-                            "d" -> value.floatValue
-                            else ->
-                                throw IllegalArgumentException(
-                                    "Unsupported objCType \"$objCType\" for value $value"
-                                )
-                        }
-                    is NSString -> value as String
-                    is NSArray ->
-                        @Suppress("UNCHECKED_CAST")
-                        (value as List<NSString>).mapTo(mutableSetOf()) { it as String }
-                    else -> throw IllegalArgumentException("Unsupported type for value $value")
-                }
+        val map = dictionary.mapValues { (_, value) ->
+            @Suppress("CAST_NEVER_SUCCEEDS")
+            when (value) {
+                is NSNumber ->
+                    // @see
+                    // https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ObjCRuntimeGuide/Articles/ocrtTypeEncodings.html
+                    // @see
+                    // https://github.com/opensource-apple/CF/blob/3cc41a76b1491f50813e28a4ec09954ffa359e6f/CFBinaryPList.c#L1061
+                    @OptIn(ExperimentalForeignApi::class)
+                    when (val objCType = value.objCType?.toKString()) {
+                        // CFBinaryList reads back boolean as kCFBooleanTrue and
+                        // kCFBooleanFalse, whose objCType is "c", while "B" is for C99 _Bool.
+                        "c",
+                        "C",
+                        "B" -> value.boolValue
+                        // CFBinaryPList reads back integer as kCFNumberSInt64Type, whose
+                        // objCType is "q".
+                        "i",
+                        "I",
+                        "s",
+                        "S",
+                        "l",
+                        "L",
+                        "q",
+                        "Q" ->
+                            if (isDefaultPreferenceFlowAppleLongOnlySupportEnabled) {
+                                value.longLongValue
+                            } else {
+                                value.intValue
+                            }
+                        // CFBinaryPList does read back float and double separately, but we
+                        // always use float for consistency of our multi-platform API.
+                        "f",
+                        "d" -> value.floatValue
+                        else ->
+                            throw IllegalArgumentException(
+                                "Unsupported objCType \"$objCType\" for value $value",
+                            )
+                    }
+                is NSString -> value as String
+                is NSArray ->
+                    @Suppress("UNCHECKED_CAST")
+                    (value as List<NSString>).mapTo(mutableSetOf()) { it as String }
+                else -> throw IllegalArgumentException("Unsupported type for value $value")
             }
+        }
         return MapPreferences(map)
     }
     set(value) {

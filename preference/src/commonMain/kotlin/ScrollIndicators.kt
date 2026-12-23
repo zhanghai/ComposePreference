@@ -74,7 +74,7 @@ private fun Modifier.scrollIndicators(
             properties["scrollableState"] = scrollableState
             properties["drawTopStartIndicator"] = drawTopStartIndicator
             properties["drawBottomEndIndicator"] = drawBottomEndIndicator
-        }
+        },
     ) {
         val layoutDirection = LocalLayoutDirection.current
         val reverseDirection =

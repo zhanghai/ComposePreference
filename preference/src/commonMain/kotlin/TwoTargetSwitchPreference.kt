@@ -132,7 +132,7 @@ public fun TwoTargetSwitchPreference(
                     Modifier.padding(
                         theme.padding
                             .copy(start = theme.horizontalSpacing)
-                            .offset(vertical = (-8).dp)
+                            .offset(vertical = (-8).dp),
                     ),
                 enabled = switchEnabled,
             )

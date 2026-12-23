@@ -67,7 +67,7 @@ internal fun PreferenceAlertDialog(
                     Box(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 16.dp)
+                                .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 16.dp),
                     ) {
                         title()
                     }

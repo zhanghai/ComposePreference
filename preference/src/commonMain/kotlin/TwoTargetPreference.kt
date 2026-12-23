@@ -79,8 +79,8 @@ public fun TwoTargetPreference(
                             .background(
                                 DividerDefaults.color.let {
                                     if (enabled) it else it.copy(alpha = theme.disabledOpacity)
-                                }
-                            )
+                                },
+                            ),
                 )
                 secondTarget()
             }

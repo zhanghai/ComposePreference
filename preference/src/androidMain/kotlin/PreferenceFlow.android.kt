@@ -27,8 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
-@Volatile
-public var isDefaultPreferenceFlowAndroidLongSupportEnabled: Boolean = false
+@Volatile public var isDefaultPreferenceFlowAndroidLongSupportEnabled: Boolean = false
 
 @Composable
 public actual fun createDefaultPreferenceFlow(): MutableStateFlow<Preferences> {
@@ -39,12 +38,12 @@ public actual fun createDefaultPreferenceFlow(): MutableStateFlow<Preferences> {
     val context = LocalContext.current
     @Suppress("DEPRECATION")
     return createPreferenceFlow(
-        android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context),
     )
 }
 
 public fun createPreferenceFlow(
-    sharedPreferences: SharedPreferences
+    sharedPreferences: SharedPreferences,
 ): MutableStateFlow<Preferences> =
     MutableStateFlow(sharedPreferences.preferences).also {
         @OptIn(DelicateCoroutinesApi::class)

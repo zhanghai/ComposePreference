@@ -177,7 +177,7 @@ public fun <T> MultiSelectListPreference(
                     onClick = {
                         onValueChange(dialogValue)
                         openDialog = false
-                    }
+                    },
                 ) {
                     Text(text = stringResource(Res.string.ok))
                 }
@@ -201,7 +201,7 @@ public fun <T> MultiSelectListPreference(
 @PublishedApi
 internal object MultiSelectListPreferenceDefaults {
     fun <T> item(
-        valueToText: @Composable (T) -> AnnotatedString
+        valueToText: @Composable (T) -> AnnotatedString,
     ): @Composable (value: T, currentValues: Set<T>, onToggle: (Boolean) -> Unit) -> Unit =
         { value, currentValues, onToggle ->
             Item(value, currentValues, valueToText, onToggle)

@@ -62,7 +62,7 @@ public fun BasicPreference(
                     Modifier.clickable(enabled, onClick = onClick)
                 } else {
                     Modifier
-                }
+                },
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {

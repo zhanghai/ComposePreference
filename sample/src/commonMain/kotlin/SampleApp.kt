@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
-import kotlin.math.roundToInt
 import me.zhanghai.compose.preference.ListPreferenceType
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
 import me.zhanghai.compose.preference.checkboxPreference
@@ -49,6 +48,7 @@ import me.zhanghai.compose.preference.switchPreference
 import me.zhanghai.compose.preference.textFieldPreference
 import me.zhanghai.compose.preference.twoTargetIconButtonPreference
 import me.zhanghai.compose.preference.twoTargetSwitchPreference
+import kotlin.math.roundToInt
 
 const val SampleTitle = "ComposePreference Sample"
 

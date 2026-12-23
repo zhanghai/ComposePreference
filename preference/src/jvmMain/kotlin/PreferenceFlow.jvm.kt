@@ -17,13 +17,13 @@
 package me.zhanghai.compose.preference
 
 import androidx.compose.runtime.Composable
-import java.util.prefs.Preferences as JavaPreferences
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import java.util.prefs.Preferences as JavaPreferences
 
 private const val PreferenceNodePropertyName = "me.zhanghai.compose.preference.node"
 private const val SunJavaCommandPropertyName = "sun.java.command"

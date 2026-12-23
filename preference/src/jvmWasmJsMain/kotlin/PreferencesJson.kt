@@ -51,7 +51,7 @@ internal object PreferencesJson {
                         }
                     put(key, value)
                 }
-            }
+            },
         )
 
     private val JsonPrimitive.intOrNullStrict: Int?
@@ -75,6 +75,6 @@ internal object PreferencesJson {
                         }
                     put(key, jsonValue)
                 }
-            }
+            },
         )
 }

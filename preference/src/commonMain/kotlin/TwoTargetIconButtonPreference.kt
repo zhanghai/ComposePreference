@@ -71,7 +71,7 @@ public fun TwoTargetIconButtonPreference(
                 onClick = onIconButtonClick,
                 modifier =
                     Modifier.padding(
-                        theme.padding.copy(start = theme.horizontalSpacing).offset((-12).dp)
+                        theme.padding.copy(start = theme.horizontalSpacing).offset((-12).dp),
                     ),
                 enabled = iconButtonEnabled,
                 colors =

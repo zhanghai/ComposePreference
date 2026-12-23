@@ -32,7 +32,7 @@ internal actual fun decodePreferencesFromString(string: String): Preferences =
                     }
                 put(key, value)
             }
-        }
+        },
     )
 
 internal actual fun encodePreferencesToString(preferences: Preferences): String =
@@ -42,5 +42,5 @@ internal actual fun encodePreferencesToString(preferences: Preferences): String 
                 val jsonValue = if (value is Set<*>) value.toTypedArray() else value
                 set(key, jsonValue)
             }
-        }
+        },
     )

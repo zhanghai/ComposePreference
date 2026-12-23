@@ -42,9 +42,10 @@ kotlin {
         namespace = "me.zhanghai.compose.preference"
         buildToolsVersion = libs.versions.android.buildTools.get()
         compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
+            version =
+                release(libs.versions.android.compileSdk.get().toInt()) {
+                    minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+                }
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
         androidResources { enable = true }
@@ -70,7 +71,8 @@ kotlin {
     // mingwX64()
     // tvosArm64()
     // tvosSimulatorArm64()
-    @OptIn(ExperimentalWasmDsl::class) wasmJs {
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
         // https://youtrack.jetbrains.com/issue/CMP-4906
         binaries.executable()
         browser()

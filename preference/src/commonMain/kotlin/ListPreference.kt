@@ -199,7 +199,7 @@ public fun <T> ListPreference(
             ListPreferenceType.DROPDOWN_MENU -> {
                 val theme = LocalPreferenceTheme.current
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(theme.padding.copy(vertical = 0.dp))
+                    modifier = Modifier.fillMaxWidth().padding(theme.padding.copy(vertical = 0.dp)),
                 ) {
                     DropdownMenu(
                         expanded = openSelector,

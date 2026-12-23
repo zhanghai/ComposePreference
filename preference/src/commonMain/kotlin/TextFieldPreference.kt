@@ -194,7 +194,7 @@ public fun <T> TextFieldPreference(
                 modifier =
                     Modifier.fillMaxWidth()
                         .padding(horizontal = 24.dp)
-                        .focusRequester(focusRequester)
+                        .focusRequester(focusRequester),
             ) {
                 textField(dialogText, { dialogText = it }, onOk)
             }

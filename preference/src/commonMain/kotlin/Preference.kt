@@ -73,14 +73,14 @@ public fun Preference(
                         theme.padding.copy(
                             start = if (icon != null) 0.dp else Dp.Unspecified,
                             end = if (widgetContainer != null) 0.dp else Dp.Unspecified,
-                        )
-                    )
+                        ),
+                    ),
             ) {
                 CompositionLocalProvider(
                     LocalContentColor provides
                         theme.titleColor.let {
                             if (enabled) it else it.copy(alpha = theme.disabledOpacity)
-                        }
+                        },
                 ) {
                     ProvideTextStyle(value = theme.titleTextStyle, content = title)
                 }
@@ -89,7 +89,7 @@ public fun Preference(
                         LocalContentColor provides
                             theme.summaryColor.let {
                                 if (enabled) it else it.copy(alpha = theme.disabledOpacity)
-                            }
+                            },
                     ) {
                         ProvideTextStyle(value = theme.summaryTextStyle, content = summary)
                     }
