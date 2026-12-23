@@ -32,14 +32,13 @@ internal actual fun decodePreferencesFromString(string: String): Preferences =
                     }
                 put(key, value)
             }
-            Unit
         }
     )
 
 internal actual fun encodePreferencesToString(preferences: Preferences): String =
     JSON.stringify(
         json().apply {
-            preferences.asMap().map { (key, value) ->
+            preferences.asMap().forEach { (key, value) ->
                 val jsonValue = if (value is Set<*>) value.toTypedArray() else value
                 set(key, jsonValue)
             }
